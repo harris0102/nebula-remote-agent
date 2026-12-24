@@ -1,0 +1,71 @@
+name: nebula_phone
+description: Nebula — voice control for your computer, from your phone.
+publish_to: "none"
+version: 0.0.1+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Control channel (pairing, input, video.frame) — see docs/PROTOCOL.md
+  web_socket_channel: ^3.0.0
+
+  # Pairing QR scan
+  mobile_scanner: ^5.0.0
+
+  # Permissions (camera for QR scan)
+  permission_handler: ^11.0.0
+
+  # Envelope message ids
+  uuid: ^4.4.0
+
+  # Voice (Phase 3) — hold-to-talk capture and spoken confirmations. See
+  # docs/PROTOCOL.md "Voice audio (binary)". Re-added here (removed during an
+  # earlier Phase 1/2 cleanup when voice wasn't built yet).
+  record: ^5.0.0          # mic capture -> WAV file (16kHz mono, matches faster-whisper)
+  flutter_tts: ^4.0.0     # speaks agent.say confirmations
+
+  # Connection persistence (Part 2.6). Android kills a plain Dart isolate's socket
+  # shortly after the screen turns off or the app is switched away from — the ONLY
+  # supported way to keep one alive is a foreground service with a visible notification.
+  # That notification is not a nuisance to be hidden: it is what the platform trades for
+  # the capability, so Nebula makes it useful (it shows the connection state).
+  flutter_foreground_task: ^8.0.0
+
+  # Remembering the last pairing so returning to the app resumes instead of re-pairing.
+  # Small, official, and the standard key/value store — see transport/reconnect.dart for
+  # what is stored and, more importantly, what deliberately isn't.
+  shared_preferences: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+# record 5.2.1 declares `record_linux: >=0.5.0 <1.0.0`, and pub resolves
+# record_platform_interface to 1.6.0 (satisfying record_android/darwin/windows/web's
+# own constraints) — but record_linux 0.7.2's actual code predates that interface's
+# added abstract methods, so the app fails to compile even though we never target
+# Linux (phone/CLAUDE.md: Android only). Federated plugins compile every platform
+# implementation into one kernel snapshot regardless of build target, so a broken
+# Linux implementation still breaks the Android build. Override to a record_linux
+# that's actually current with record_platform_interface 1.6.0's contract.
+dependency_overrides:
+  record_linux: ^1.3.1
+
+flutter:
+  uses-material-design: true
+
+# --- Android setup reminders (see docs/SETUP.md + phone/CLAUDE.md) ---
+# * android/app/build.gradle.kts:  minSdk 24.
+# * AndroidManifest.xml permissions: INTERNET, CAMERA, RECORD_AUDIO.
+#
+# NOTE: flutter_webrtc intentionally NOT included. docs/ARCHITECTURE.md §2 +
+# docs/COMPATIBILITY.md: "no WebRTC anywhere in this project" — the screen
+# streams as binary frame messages over the same WebSocket instead (see
+# docs/PROTOCOL.md), and voice audio is a binary message too, not a WebRTC
+# audio track.
