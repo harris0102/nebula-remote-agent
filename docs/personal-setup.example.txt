@@ -1,0 +1,34 @@
+# personal-setup.example.txt - the format of nebula_facts.txt, with invented values.
+#
+# The real file is created for you on first run:
+#   installed:    %LOCALAPPDATA%\Nebula\nebula_facts.txt
+#   from source:  agent\nebula_facts.txt
+# It is personal. It is git-ignored and must never be committed.
+#
+# Format:  subject = value     (one per line, '#' starts a comment)
+# Anything here overrides what Nebula works out by itself. Delete a line to forget it.
+# The file is read each time the agent starts.
+
+[aliases]
+# What you say = what it means
+my editor = Visual Studio Code
+the big screen = Display Settings
+
+[names]
+# How it is heard = how it is written
+test contact = Test Contact
+whazzap = WhatsApp
+
+[drives]
+# Drive letter = what it means to you
+E = media drive
+F = projects drive
+
+[places]
+# Name = full path
+reports = D:\work\reports
+screenshots = C:\Users\<user>\Pictures\Screenshots
+
+[notes]
+# Anything else worth knowing, kept short
+work hours = usually in meetings 9-11 on weekdays

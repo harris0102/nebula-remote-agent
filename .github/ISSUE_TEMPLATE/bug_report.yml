@@ -1,0 +1,44 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove pairing codes, tunnel addresses, contact names and personal paths before posting.
+        For a security problem, use **Security > Report a vulnerability** instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      options: [Phone app, Windows agent, Pairing or tunnel, Voice, Installer, Not sure]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: Nebula 1.0.0, Windows 11 24H2, Android 15
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log from the Activity tab
+      render: text
