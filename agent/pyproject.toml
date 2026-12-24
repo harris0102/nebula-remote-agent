@@ -1,0 +1,88 @@
+[project]
+name = "remote-agent"
+version = "1.0.0"
+description = "Voice-first remote computer agent — Windows laptop side"
+requires-python = ">=3.12,<3.13"
+# ^ 3.12 pinned for widest wheel coverage across all deps. See docs/COMPONENTS.md.
+
+dependencies = [
+    # --- unused at runtime ---
+    # Left from the original WebRTC design; nothing imports it (docs/COMPATIBILITY.md §1).
+    # Still collected by installer/nebula.spec, so removing it means changing both.
+    "aiortc>=1.13,<2.0",        # pure-Python since 1.12 → no C compiler on Windows
+
+    # --- control channel ---
+    "websockets>=13.0",
+
+    # --- local AI ---
+    "ollama>=0.3",             # thin client for the local Ollama server (or use httpx)
+
+    # --- tools ---
+    "playwright>=1.47",        # run `playwright install chromium` after install
+
+    # --- fuzzy matching (app names, filenames) ---
+    "rapidfuzz>=3.9",          # C++ scorers behind engine/matching.py's confidence rule
+
+    # --- speech to text ---
+    "faster-whisper>=1.0",     # CTranslate2 backend; CPU-capable; no PyTorch
+
+    # --- screen capture & input ---
+    "mss>=9.0",                # cross-platform screen capture
+    "pynput>=1.7",             # cross-platform mouse/keyboard synthesis
+
+    # --- security & data ---
+    "cryptography>=43",        # pairing keys, app-level encryption
+    "pydantic>=2.7",           # protocol message validation
+    "aiosqlite>=0.20",         # async SQLite store
+
+    # --- pairing QR ---
+    "qrcode>=7.4",
+    "pillow>=10.0",            # image backend for qrcode
+
+    # --- config ---
+    "tomli>=2.0; python_version < '3.11'",  # 3.12 has tomllib in stdlib; kept for safety
+]
+
+[project.optional-dependencies]
+# Windows-only. Installed on Windows; guarded so non-Windows dev installs (for editing
+# shared/portable code) don't fail. Only ever imported from platform/windows.py.
+windows = [
+    "pywinauto>=0.6.9; sys_platform == 'win32'",
+    "bettercam>=1.0.0; sys_platform == 'win32'",  # DirectX Desktop Duplication screen capture
+    "pystray>=0.19; sys_platform == 'win32'",  # tray icon; without it, closing the window has nowhere to go
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.5",
+    "pyinstaller>=6.10",
+    "httpx>=0.27",  # test_ollama_live.py's reachability check; already a transitive
+                     # dep of `ollama`, listed explicitly since tests import it directly
+]
+
+[project.scripts]
+remote-agent = "remote_agent.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src", "shared" = "../shared"}
+
+[tool.setuptools.packages.find]
+where = ["src", ".."]
+include = ["remote_agent*", "shared*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+    "needs_desktop: uses the real screen, input devices or installed apps",
+    "needs_model: downloads and runs a Whisper model",
+    "needs_ollama: talks to a running Ollama server",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

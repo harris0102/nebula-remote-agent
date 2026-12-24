@@ -1,0 +1,103 @@
+# Agent configuration. Copy to config.local.toml for machine-specific overrides.
+
+[server]
+port = 3000                 # local port the tunnel points at; websocket + signaling live here
+
+[tunnel]
+cloudflared_path = "bin/cloudflared.exe"   # dev path; installer bundles it
+url_timeout_s = 30          # per-attempt: how long to wait for cloudflared to print a URL
+dns_timeout_s = 90          # after a valid tunnel URL is extracted, wait up to this long
+                             # for it to become DNS-resolvable before printing the QR.
+                             # Measured real-world propagation across repeated restarts
+                             # ranged from ~15s to ~65s — 90s leaves real headroom rather
+                             # than a default that would have false-timed-out on the
+                             # slower observed runs.
+retry_attempts = 5          # tunnel *creation* itself can fail transiently (observed:
+                             # "context deadline exceeded" on cloudflared's registration
+                             # request — route instability / rate limiting, not DNS/
+                             # firewall/AV). Retry the whole attempt this many times.
+retry_backoff_base_s = 4.0   # exponential backoff between attempts: base * 2**(n-1) ->
+retry_backoff_max_s = 32.0   # 4s, 8s, 16s, 32s between the 5 attempts = ~60s total.
+
+[ollama]
+host = "http://127.0.0.1:11434"
+# Two-tier routing (see docs/ROADMAP.md Phase 4 / the Phase 4 build report for the
+# benchmark this is built to, i7-1265U/32GB/no GPU): model_fast handles single-step
+# commands (~1.5-2s warm, 100% accurate picking one visible tool, but unreliable at
+# multi-step planning); model_planner handles multi-step/conjunction/referential
+# commands and any step that fails schema validation on model_fast (~4-5s warm,
+# consistent JSON). `think=False` is ALWAYS sent (engine/ollama_client.py) — with
+# thinking on, qwen3:8b took 2m18s to answer "say hello"; off, 2.9s.
+model_fast = "llama3.2:3b"
+model_planner = "qwen3:8b"
+keep_alive = "30m"          # keeps the model loaded between commands (avoids reload cost)
+
+[engine]
+max_steps = 6                # hard cap on tool-executing steps per command — a confused
+                              # plan can't loop forever (docs/ROADMAP.md Phase 4)
+confirm_timeout_s = 60        # how long a sensitive-action agent.confirm waits for
+                              # agent.confirm_reply before failing closed (declined)
+
+[stt]
+engine = "faster-whisper"
+language = "en"             # FORCED decode language — NOT auto-detection. Short spoken
+                             # commands carry too little evidence for Whisper's detector:
+                             # real-device logs show English heard as hi/te/tr/nl/pl/ur at
+                             # low confidence and then decoded AS that language ("volume"
+                             # -> "Valium"/"Ballium", "Nebula" -> "Hakuri"; one Urdu
+                             # misdetection took 8.12s). Forcing it also HALVES latency by
+                             # skipping the detection pass — measured 1.95s -> 1.02s on
+                             # tiny. Set to "" to restore auto-detection.
+model = "tiny"              # tiny|base|small|medium|large-v3. Re-benchmarked WITH the
+                             # language forced (scripts/bench_whisper.py, 42 utterances on
+                             # this CPU) because the original comparison ran with
+                             # auto-detection and so couldn't be trusted:
+                             #   tiny/en  97.75% accuracy, 39/42 exact, 1.02s mean
+                             #   base/en  96.89% accuracy, 38/42 exact, 1.95s mean
+                             # base is not more accurate here — it is marginally worse for
+                             # ~2x the latency — so tiny stays the default on evidence.
+                             # Bump to "small" if accuracy matters more than snappiness on
+                             # your hardware and voice.
+device = "cpu"             # "cpu" (int8) or "cuda". CPU avoids contending with Ollama for VRAM.
+compute_type = "int8"
+long_model = "base"         # The model used for LONG utterances only. `model` above is
+                             # best on short commands and measurably degrades on long
+                             # multi-clause ones (97.75% -> 91.36% on this corpus), while
+                             # base holds up better (96.89% -> 94.28%). Rather than pay
+                             # base's latency on every "scroll down", the model is chosen
+                             # per utterance by audio length. Set to "" to disable and use
+                             # `model` for everything.
+long_utterance_s = 4.0       # The switchover point, chosen by replaying every benchmark
+                             # utterance under each rule: routing here scored 96.77%
+                             # overall vs 96.33% (always tiny) and 96.31% (always base),
+                             # at 1.65s mean vs 1.32s/2.49s. See stt/whisper.py.
+
+[voice]
+sample_rate = 16000          # phone records at this rate — faster-whisper's native rate
+max_utterance_s = 20         # sanity cap on accepted recordings (hold-to-talk is bounded
+                              # by construction, but reject anything absurd rather than
+                              # transcribing a multi-minute buffer someone sent by mistake)
+
+[media]
+codec = "jpeg"              # "jpeg" (default: ~2-3x faster encode than webp on this Pillow build, ~20-30% larger) or "webp" (smaller, slower) — no WebRTC/VP8, see ARCHITECTURE.md §2
+fps = 15                   # target frame pump rate (binary frames — see PROTOCOL.md); capture/send now overlap so this is closer to achievable than before
+max_width = 1280           # downscale large displays before encoding
+quality = 60                # 0-100 encoder quality; trades frame size for fidelity. Adapts
+                             # down (to a floor of 30) if the pump falls behind pace, and
+                             # back up once it catches up — bounded, logged, see PROTOCOL.md
+cursor_fps = 30             # cursor.position send rate — deliberately much higher than
+                             # `fps` above (tiny payload); decoupled from video so the
+                             # cursor stays responsive even when video itself is choppy
+
+[security]
+pairing_secret_ttl_s = 120
+session_idle_timeout_s = 900
+resume_token_ttl_s = 43200  # 12h. How long a reconnect token stays good — the credential
+                             # a phone that ALREADY paired uses to come back to this same
+                             # running agent without a new QR (docs/SECURITY.md §2.2a).
+                             # Held in memory, rotated on every use, and gone when the
+                             # agent stops — which is also when the tunnel address it was
+                             # issued for stops existing.
+
+[store]
+db_path = "remote_agent.sqlite"

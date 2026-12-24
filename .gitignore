@@ -1,0 +1,91 @@
+# ---------------------------------------------------------------------------
+# Secrets and personal data - never commit any of these
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+key.properties
+local.properties
+config.local.*
+nebula_facts.txt
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.db
+*.db-*
+*.log
+logs/
+strix_runs/
+
+# ---------------------------------------------------------------------------
+# Binaries and build output - published on the Releases page, not in git
+# ---------------------------------------------------------------------------
+*.exe
+*.msi
+*.apk
+*.aab
+*.ap_
+*.dex
+cloudflared*
+/agent/bin/
+build/
+dist/
+/installer/bin/
+/installer/output/
+/installer/Output/
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---------------------------------------------------------------------------
+# Flutter / Dart / Android
+# ---------------------------------------------------------------------------
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/phone/coverage/
+/phone/android/.gradle/
+/phone/android/captures/
+/phone/android/gradlew
+/phone/android/gradlew.bat
+gradle-wrapper.jar
+GeneratedPluginRegistrant.java
+.cxx/
+.kotlin/
+app.*.symbols
+app.*.map.json
+*.hprof
+
+# ---------------------------------------------------------------------------
+# Editors, tools and the OS
+# ---------------------------------------------------------------------------
+.claude/
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

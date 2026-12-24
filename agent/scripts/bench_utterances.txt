@@ -1,0 +1,66 @@
+# slug | spoken text
+# The benchmark corpus: every command real-device testing found failing, plus the
+# original Phase 3 fixtures' commands so the re-run is comparable to the first one.
+open_whatsapp|open whatsapp
+open_whazzap|open whazzap
+open_youtube|open youtube
+open_youtube_on_chrome|open youtube on chrome
+volume_200|volume two hundred
+volume_down_to_20|volume down to twenty
+volume_up_to_80|set the volume to eighty
+search_burpsuite|search for burpsuite and open the first URL
+open_first_url|open the first URL
+nebula_scroll_down|Nebula, scroll down
+nebula_open_chrome|Nebula, open chrome
+nebula_volume_up|Nebula, volume up
+spoken_pdf|Open yum underscore brands underscore ESG underscore sources underscore validated dot PDF in downloads
+partial_pdf|open the software engineering assignment two PDF in downloads
+tag_this|tag this as tonight's assignment
+open_tag|open tonight's assignment
+open_teams|open teams
+open_steam|open steam
+open_code_editor|open my code editor
+open_downloads|open my downloads folder
+scroll_down|scroll down
+go_back|go back
+minimize|minimize this window
+pause|pause
+volume_up|volume up
+open_chrome|open chrome
+hello_freeform|what is the weather like today
+# App names specifically. This is where transcription accuracy actually costs the user
+# something: a mangled command verb usually still fast-path-matches, but a mangled app
+# name is what engine/app_resolver.py then has to resolve from, so errors here compound.
+app_chrome|open chrome
+app_edge|open microsoft edge
+app_vscode|open visual studio code
+app_spotify|open spotify
+app_discord|open discord
+app_teams|open microsoft teams
+app_notepad|open notepad
+app_calculator|open calculator
+app_file_explorer|open file explorer
+app_task_manager|open task manager
+app_settings|open settings
+app_whatsapp_full|launch the whatsapp application
+nebula_open_edge|Nebula, open Microsoft Edge
+nebula_open_whatsapp|Nebula, open WhatsApp
+nebula_pause|Nebula, pause
+
+# --- LONG, multi-clause commands (Fix 1.4) ---------------------------------------
+# The original corpus was short phrases (1-2s), which is the case tiny is good at. Real
+# sessions produced 8-9 second sentences and tiny visibly degraded on them, so the
+# tiny-vs-base question has to be re-asked on the input that actually hurts. Slugs are
+# prefixed `long_` so the benchmark can report the two populations separately.
+long_send_file|send the file tagged tonight's assignment to Connor Allan on WhatsApp
+long_open_downloads_newest|open my downloads folder and tell me the newest file in there
+long_tag_latest|tag the latest file in my downloads as today's assignment
+long_workflow_create|create a workflow called morning setup that does open chrome, open spotify and open my email
+long_trigger|message me on my phone whenever my computer starts up so I know about it
+long_search_open|search for the best mechanical keyboards of twenty twenty six and open the first result
+long_file_partial|open the software engineering assignment two PDF that's in my downloads folder
+long_drive|open local disk E and then show me the newest folder inside it
+long_screen_click|look at what's on my screen and click the button that says continue
+long_volume_then|turn the volume down to twenty percent and then pause whatever is playing
+long_memory|forget everything you learned about my music player and just open spotify instead
+long_messaging_partial|send the software engineering assignment two PDF to Connor on WhatsApp please
